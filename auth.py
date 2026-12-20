@@ -21,8 +21,8 @@ def check(username, password):
 def signin():
     with st.form(key="sign-in", width=500, border=False):
         st.title("Sign in", text_alignment="center")
-        username = st.text_input(label="Username", required=True)
-        password = st.text_input(label="Password", type="password", required=True)
+        username = st.text_input(label="Username", required=True, icon=":material/account_circle:")
+        password = st.text_input(label="Password", type="password", required=True, icon=":material/lock:")
         with st.container(horizontal_alignment="right"):
             submit = st.form_submit_button(label="Enter", width=75)
 
@@ -38,9 +38,9 @@ def signin():
 def signup():
     with st.form(key="sign-up", width=500, border=False):
         st.title("Sign up", text_alignment="center")
-        username = st.text_input(label="Username", required=True, validate=(r"^[a-z0-9]+$", "Lowercase letters and numbers only."))
-        password = st.text_input(label="Password", type="password", required=True)
-        confirm_password = st.text_input(label="Confirm password", type="password", required=True)
+        username = st.text_input(label="Username", required=True, validate=(r"^[a-z0-9]+$", "Lowercase letters and numbers only."), icon=":material/account_circle:")
+        password = st.text_input(label="Password", type="password", required=True, icon=":material/lock:")
+        confirm_password = st.text_input(label="Confirm password", type="password", required=True, icon=":material/lock:")
         with st.container(horizontal_alignment="right"):
             submit = st.form_submit_button(label="Enter", width=75)
 
@@ -65,7 +65,7 @@ def signup():
 
 def setting():
     st.title("Information")
-    username = st.text_input(label="Username", placeholder=f"{st.session_state.user}")
+    username = st.text_input(label="Username", placeholder=f"{st.session_state.user}", icon=":material/account_circle:")
     if username and st.session_state.user != None:
         conn = sqlite3.connect("./data/users.db")
         cursor = conn.cursor()
@@ -96,9 +96,9 @@ def setting():
 
     if st.session_state.change_pw:
         with st.form(key="change-password", border=False):
-            current = st.text_input(label="Current password", type="password", required=True)
-            new = st.text_input(label="New password", type="password", required=True)
-            confirm_password = st.text_input(label="Confirm new password", type="password", required=True)
+            current = st.text_input(label="Current password", type="password", required=True, icon=":material/lock:")
+            new = st.text_input(label="New password", type="password", required=True, icon=":material/lock:")
+            confirm_password = st.text_input(label="Confirm new password", type="password", required=True, icon=":material/lock:")
             with st.container(horizontal_alignment="right"):
                 update = st.form_submit_button(label="Update", width=75)
                 
@@ -128,7 +128,7 @@ def setting():
 
     if st.session_state.request_delete:
         with st.form(key="account-deletion", border=False):
-            password = st.text_input(label="Password", type="password", required=True)
+            password = st.text_input(label="Password", type="password", required=True, icon=":material/lock:")
             with st.container(horizontal_alignment="right"):
                 request = st.form_submit_button(label="Request", width=75)
 
