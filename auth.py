@@ -1,6 +1,22 @@
 import streamlit as st
+import time
 import bcrypt
 import sqlite3
+
+def check(username, password):
+    conn = sqlite3.connect("./data/users.db")
+    cursor = conn.cursor()
+    cursor.execute("SELECT password FROM users WHERE username = ?", [username])
+    row = cursor.fetchone()
+    conn.close()
+    if row == None:
+        return False
+    else:
+        password = password.encode("utf-8")
+        if bcrypt.checkpw(password, row[0]):
+            return True
+        else:
+            return False
 
 def signin():
     with st.form(key="sign-in", width=500, border=False):
@@ -11,21 +27,13 @@ def signin():
             submit = st.form_submit_button(label="Enter", width=75)
 
         if submit:
-            conn = sqlite3.connect("./data/users.db")
-            cursor = conn.cursor()
-            cursor.execute("SELECT password FROM users WHERE username = ?", [username])
-            row = cursor.fetchone()
-            if row == None:
-                st.error("Invalid username or password.")
+            if check(username, password):
+                st.success("Success!")
+                time.sleep(0.5)
+                st.session_state.user = username
+                st.rerun()
             else:
-                password = password.encode("utf-8")
-                if bcrypt.checkpw(password, row[0]):
-                    st.success("Success!")
-                    st.session_state.user = username
-                    st.rerun()
-                else:
-                    st.error("Invalid username or password.")
-            conn.close()
+                st.error("Invalid username or password.")
 
 def signup():
     with st.form(key="sign-up", width=500, border=False):
@@ -55,7 +63,92 @@ def signup():
                     st.rerun()
                 conn.close()
 
+def setting():
+    st.title("Information")
+    username = st.text_input(label="Username", placeholder=f"{st.session_state.user}")
+    if username and st.session_state.user != None:
+        conn = sqlite3.connect("./data/users.db")
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM users WHERE username = ?", [username])
+        if cursor.fetchone() and username != st.session_state.user:
+            st.error("Username was taken.")
+        else:
+            cursor.execute("UPDATE users SET username = ? WHERE username = ?", [username, st.session_state.user])
+            conn.commit()
+            st.session_state.user = username
+            st.success(f"Changed username to {username}")
+        conn.close()
+
+    if "change_pw" not in st.session_state:
+        st.session_state.change_pw = False
+
+    if "request_delete" not in st.session_state:
+        st.session_state.request_delete = False
+
+    with st.container(horizontal=True, horizontal_alignment="right"):
+        change = st.button(label="Change password", width=150)
+        delete = st.button(label="Delete account", width=150, type="primary")
+
+    if change and st.session_state.user != None:
+        st.session_state.request_delete = False
+        st.session_state.change_pw = True
+        st.rerun()
+
+    if st.session_state.change_pw:
+        with st.form(key="change-password", border=False):
+            current = st.text_input(label="Current password", type="password", required=True)
+            new = st.text_input(label="New password", type="password", required=True)
+            confirm_password = st.text_input(label="Confirm new password", type="password", required=True)
+            with st.container(horizontal_alignment="right"):
+                update = st.form_submit_button(label="Update", width=75)
+                
+        if update:
+            if check(st.session_state.user, current):
+                if new == confirm_password:
+                    conn = sqlite3.connect("./data/users.db")
+                    cursor = conn.cursor()
+                    new = new.encode("utf-8")
+                    hash = bcrypt.hashpw(password=new, salt=bcrypt.gensalt())
+                    cursor.execute("UPDATE users SET password = ? WHERE username = ?", [hash, st.session_state.user])
+                    conn.commit()
+                    conn.close()
+                    st.success("Success!")
+                    time.sleep(0.5)
+                    st.session_state.change_pw = False
+                    st.rerun()
+                else:
+                    st.error("New passwords do not match.")
+            else:
+                st.error("Invalid current password.")
+
+    if delete and st.session_state.user != None:
+        st.session_state.change_pw = False
+        st.session_state.request_delete = True
+        st.rerun()
+
+    if st.session_state.request_delete:
+        with st.form(key="account-deletion", border=False):
+            password = st.text_input(label="Password", type="password", required=True)
+            with st.container(horizontal_alignment="right"):
+                request = st.form_submit_button(label="Request", width=75)
+
+        if request:
+            if check(st.session_state.user, password):
+                conn = sqlite3.connect("./data/users.db")
+                cursor = conn.cursor()
+                cursor.execute("DELETE FROM users WHERE username = ?", [st.session_state.user])
+                conn.commit()
+                conn.close()
+                st.success("Success!")
+                time.sleep(0.5)
+                st.session_state.user = None
+                st.session_state.request_delete = False
+                st.rerun()
+            else:
+                st.error("Invalid password.")
+
 def auth():
+    # setting()
     if st.session_state.user == None:
         with st.container(horizontal_alignment="center", border=True):
             type = st.segmented_control(label="Authentication", label_visibility="hidden", options=["Sign in", "Sign up"], default="Sign in", width=500)
@@ -65,4 +158,4 @@ def auth():
             else:
                 signup()
     else:
-        ...
+        setting()

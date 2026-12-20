@@ -8,8 +8,8 @@ def dashboard():
     st.title("Dashboard")
 
 pages = {
-    "Account": [
-        st.Page(auth, title=f"{st.session_state.user}" if st.session_state.user != None else "Authentication"),
+    f"{st.session_state.user}" if st.session_state.user != None else "Account": [
+        st.Page(auth, title=f"Settings" if st.session_state.user != None else "Authentication", icon=":material/person:"),
         st.Page(dashboard, title="Dashboard")
     ]
 }
