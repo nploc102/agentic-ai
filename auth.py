@@ -155,7 +155,7 @@ def setting():
 def auth():
     # setting()
     if st.session_state.user == None:
-        with st.container(horizontal_alignment="center", border=True):
+        with st.container(horizontal_alignment="center", border=False):
             type = st.segmented_control(label="Authentication", label_visibility="hidden", options=["Sign in", "Sign up"], default="Sign in", width=500)
             # print(type)
             if type == "Sign in":
