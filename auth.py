@@ -5,6 +5,7 @@ import sqlite3
 
 def check(username, password):
     conn = sqlite3.connect("./database.db")
+    conn.execute("PRAGMA foreign_keys = ON;")
     cursor = conn.cursor()
     cursor.execute("SELECT password FROM users WHERE username = ?", [username])
     row = cursor.fetchone()
@@ -49,6 +50,7 @@ def signup():
                 st.error("Passwords do not match.")
             else:
                 conn = sqlite3.connect("./database.db")
+                conn.execute("PRAGMA foreign_keys = ON;")
                 cursor = conn.cursor()
                 cursor.execute("SELECT * FROM users WHERE username = ?", [username])
                 if cursor.fetchone():
@@ -68,6 +70,7 @@ def setting():
     username = st.text_input(label="Username", placeholder=f"{st.session_state.user}", icon=":material/account_circle:")
     if username and st.session_state.user != None:
         conn = sqlite3.connect("./database.db")
+        conn.execute("PRAGMA foreign_keys = ON;")
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM users WHERE username = ?", [username])
         if cursor.fetchone() and username != st.session_state.user:
@@ -106,6 +109,7 @@ def setting():
             if check(st.session_state.user, current):
                 if new == confirm_password:
                     conn = sqlite3.connect("./database.db")
+                    conn.execute("PRAGMA foreign_keys = ON;")
                     cursor = conn.cursor()
                     new = new.encode("utf-8")
                     hash = bcrypt.hashpw(password=new, salt=bcrypt.gensalt())
@@ -135,6 +139,7 @@ def setting():
         if request:
             if check(st.session_state.user, password):
                 conn = sqlite3.connect("./database.db")
+                conn.execute("PRAGMA foreign_keys = ON;")
                 cursor = conn.cursor()
                 cursor.execute("DELETE FROM users WHERE username = ?", [st.session_state.user])
                 conn.commit()
