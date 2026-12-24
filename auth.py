@@ -80,6 +80,7 @@ def setting():
             conn.commit()
             st.session_state.user = username
             st.success(f"Changed username to {username}")
+            st.rerun()
         conn.close()
 
     if "change_pw" not in st.session_state:
