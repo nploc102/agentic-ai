@@ -1,7 +1,7 @@
 import streamlit as st
-import time
 import bcrypt
 import sqlite3
+from session import signed_in, signed_out
 
 def check(username, password):
     conn = sqlite3.connect("./database.db")
@@ -30,9 +30,7 @@ def signin():
         if submit:
             if check(username, password):
                 st.success("Success!")
-                time.sleep(0.5)
-                st.session_state.user = username
-                st.rerun()
+                signed_in(username)
             else:
                 st.error("Invalid username or password.")
 
@@ -60,9 +58,7 @@ def signup():
                     hash = bcrypt.hashpw(password=password, salt=bcrypt.gensalt())
                     cursor.execute("INSERT INTO users (username, password) VALUES (?, ?)", [username, hash])
                     conn.commit()
-                    st.success("Success!")
-                    st.session_state.user = username
-                    st.rerun()
+                    signed_in(username)
                 conn.close()
 
 def setting():
@@ -90,8 +86,12 @@ def setting():
         st.session_state.request_delete = False
 
     with st.container(horizontal=True, horizontal_alignment="right"):
+        signout = st.button(label="Sign out", width=150)
         change = st.button(label="Change password", width=150)
         delete = st.button(label="Delete account", width=150, type="primary")
+
+    if signout:
+        signed_out()
 
     if change and st.session_state.user != None:
         st.session_state.request_delete = False

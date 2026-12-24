@@ -29,3 +29,11 @@ CREATE TABLE messages (
     created_at INTEGER NOT NULL DEFAULT (unixepoch()),
     FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
 );
+
+-- DROP TABLE sessions;
+
+CREATE TABLE sessions (
+    token TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

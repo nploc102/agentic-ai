@@ -2,9 +2,12 @@ import streamlit as st
 import sqlite3
 from auth import auth
 from chat import chat
+from session import restore
 
 if "user" not in st.session_state:
     st.session_state.user = None
+
+restore()
 
 if "active_conversation_id" not in st.session_state:
     st.session_state.active_conversation_id = None
