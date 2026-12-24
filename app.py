@@ -6,31 +6,38 @@ from chat import chat
 if "user" not in st.session_state:
     st.session_state.user = None
 
+if "active_conversation_id" not in st.session_state:
+    st.session_state.active_conversation_id = None
+
 def dashboard():
     st.title("Dashboard")
+
+def view():
+    chat(st.session_state.active_conversation_id)
+
+chat_page = st.Page(view, title="Chat", visibility="hidden")
 
 pages = {
     f"{st.session_state.user}" if st.session_state.user != None else "Account": [
         st.Page(auth, title=f"Settings" if st.session_state.user != None else "Authentication", icon=":material/person:"),
-        st.Page(dashboard, title="Dashboard", icon=":material/dashboard:")
+        st.Page(dashboard, title="Dashboard", icon=":material/dashboard:"),
+        chat_page
     ]
 }
 
 def conversations():
     if st.session_state.user == None:
         return
-
-    if "active_conversation_id" not in st.session_state:
-        st.session_state.active_conversation_id = None
     
     st.sidebar.button(label="New chat", width="stretch")
     
     conn = sqlite3.connect("./database.db")
+    conn.execute("PRAGMA foreign_keys = ON;")
     cursor = conn.cursor()
     cursor.execute("SELECT id FROM users WHERE username = ?", [st.session_state.user])
     user_id = cursor.fetchone()[0]
     cursor.execute("SELECT id, title, updated_at FROM conversations WHERE user_id = ? ORDER BY updated_at DESC", [user_id])
-    rows = cursor.fetchall()
+    data = cursor.fetchall()
 
     with st.sidebar:
         st.markdown(
@@ -64,11 +71,11 @@ def conversations():
             unsafe_allow_html=True,
         )
 
-        for id, title, updated_at in rows:
+        for id, title, updated_at in data:
             active = st.session_state.active_conversation_id
             if st.button(label=f"{title}", type="secondary" if id == active else "tertiary", width="stretch", key=f"conversation_{id}", icon=":material/chat:"):
                 st.session_state.active_conversation_id = id
-                st.rerun()
+                st.switch_page(chat_page)
 
 conversations()
 
